@@ -1,4 +1,4 @@
-appId: io.github.ajudaremota
+﻿appId: io.github.ajudaremota
 productName: Ajuda Remota
 copyright: MIT
 directories:
@@ -20,3 +20,8 @@ win:
   requestedExecutionLevel: asInvoker
 portable:
   unicode: true
+  # cada abertura descompacta numa pasta temporária própria: permite reabrir como administrador
+  # enquanto a cópia antiga ainda está fechando
+  unpackDirName: false
+  splashImage: assets/splash.bmp
+

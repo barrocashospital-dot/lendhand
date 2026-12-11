@@ -22,7 +22,8 @@ Faixa que fica no topo da tela de quem recebe ajuda durante a sessão:
 ## Como usar
 
 1. Baixe o `AjudaRemota-x.y.z.exe` na página de [Releases](../../releases/latest) (você e seu amigo).
-2. **Seu amigo** abre o app e clica em **Receber ajuda** (ou **Receber ajuda como administrador**) e te passa o código.
+2. **Seu amigo** abre o app, clica no botão de copiar ao lado do código e te manda pelo WhatsApp.
+   Depois clica em **Receber ajuda** (ou **Receber ajuda como administrador**).
 3. **Você** digita o código em **Ajudar alguém** e clica em **Conectar**.
 4. Seu amigo clica em **Aceitar**.
 5. Confiram se o código de verificação de 4 letras (🔒) é **igual** nos dois PCs. Se for, ninguém está espionando no meio.
@@ -37,6 +38,7 @@ Faixa que fica no topo da tela de quem recebe ajuda durante a sessão:
   instala um serviço do Windows como SYSTEM.)
 - **Ctrl+Alt+Del, Win+L e Alt+Tab** não são enviados (o Windows reserva essas teclas para o PC local).
 - **Redes muito fechadas** (algumas redes 4G e corporativas) bloqueiam conexão direta. O app avisa com uma mensagem clara.
+- Abrir **duas cópias do app ao mesmo tempo** no mesmo PC não funciona (limitação do `.exe` portátil). O botão de administrador já cuida disso sozinho.
 - Só o **monitor principal** é transmitido. Não há transferência de arquivos, áudio nem chat nesta versão.
 
 ## Arquitetura (clean architecture)
@@ -82,7 +84,7 @@ nos casos de uso. Por isso os casos de uso são testados com versões falsas da 
 | **Captura de tela** (`screenCapture`) | Monitor principal, até 30 fps, prioridade em nitidez | Texto legível e sem janela de escolha de tela | Sem vários monitores. Telas 4K usam mais internet |
 | **Sessões recentes** (`jsonRecentStore`) | JSON local com escrita atômica, máximo de 20 | Sem banco de dados; se o arquivo corromper, o app abre com lista vazia | Não sincroniza entre PCs |
 | **Faixa de sessão** | Janela sempre no topo, invisível na transmissão | O amigo sempre sabe que tem alguém conectado, e a faixa não cobre a tela de quem ajuda | Ocupa um pedaço do topo da tela do amigo |
-| **Empacotamento** | electron-builder `portable` (um `.exe`) | Só baixar e abrir | Arquivo grande (~100 MB). Abre em alguns segundos porque descompacta a cada uso. Sem assinatura digital, o Windows avisa na 1ª vez |
+| **Empacotamento** | electron-builder `portable` (um `.exe`) | Só baixar e abrir | Arquivo grande (~106 MB). Leva uns 12 s para abrir porque descompacta a cada uso (mostra uma tela de "Abrindo…"). Sem compressão abriria em ~7 s, mas o arquivo teria 361 MB. Sem assinatura digital, o Windows avisa na 1ª vez |
 | **Interface** | Electron com `sandbox` e `contextIsolation`; interface sem acesso ao Node | Visual bonito com HTML/CSS e segurança em camadas | Usa mais memória que um app nativo |
 
 ## Desenvolvimento

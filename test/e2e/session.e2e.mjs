@@ -28,6 +28,10 @@ try {
   const code = (await pa.textContent('#homeCode')).replace(/\s/g, '');
   step(`código do host: ${code}`);
   await pa.screenshot({ path: `${shots}/1-inicio.png` });
+  await pa.click('#btnHomeCopy');
+  const copied = await A.evaluate(({ clipboard }) => clipboard.readText());
+  assert.equal(copied.replace(/\s/g, ''), code);
+  step('botão de copiar código funciona');
 
   await pa.click('#btnHost');
   await pa.waitForFunction(() => /Pronto/.test(document.querySelector('#hostStatus').textContent), null, { timeout: 30000 });

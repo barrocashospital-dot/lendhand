@@ -23,6 +23,13 @@ export function createHomeView({ api, onConnect, onHost }) {
       toast(err.message, { error: true });
     }
   });
+  $('btnHomeCopy').addEventListener('click', async () => {
+    const btn = $('btnHomeCopy');
+    await api.copy($('homeCode').textContent);
+    btn.classList.add('done');
+    setTimeout(() => btn.classList.remove('done'), 1500);
+    toast('Código copiado! Cole no WhatsApp do seu amigo.');
+  });
   $('btnHost').addEventListener('click', () => onHost(false));
   $('btnHostAdmin').addEventListener('click', () => onHost(true));
 
