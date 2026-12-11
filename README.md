@@ -11,17 +11,37 @@ Seu amigo passa um código, você digita, ele clica em **Aceitar** e pronto: voc
 - **Avisos inteligentes**: quem ajuda é avisado quando o amigo está na janela do UAC ou quando uma janela de administrador bloqueia o controle. A imagem volta sozinha depois do UAC.
 - **Tema claro e escuro** (ou igual ao do Windows).
 
-| Tema escuro | Tema claro |
-|---|---|
-| ![Início no tema escuro](docs/screenshots/1-inicio-escuro.png) | ![Início no tema claro](docs/screenshots/2-inicio-claro.png) |
+## Telas
 
-| Recebendo ajuda | Pedido de autorização | Ajustes |
-|---|---|---|
-| ![Recebendo](docs/screenshots/6-recebendo-claro.png) | ![Autorizar](docs/screenshots/4-autorizar.png) | ![Ajustes](docs/screenshots/3-ajustes.png) |
+### Início (tema escuro)
+Digite o código do amigo, veja o código deste computador e reconecte com um clique nas conexões recentes.
 
-Faixa que fica no topo da tela de quem recebe ajuda durante a sessão:
+![Início no tema escuro](docs/screenshots/1-inicio-escuro.png)
 
-![Faixa](docs/screenshots/5-faixa.png)
+### Início (tema claro), com um computador recente escolhido
+O painel da direita mostra as ações do computador escolhido: controlar, dar apelido, copiar o código ou apagar da lista.
+
+![Início no tema claro](docs/screenshots/2-inicio-claro.png)
+
+### Recebendo ajuda
+O código fica grande na tela, com um botão para copiar e mandar ao amigo.
+
+![Recebendo ajuda](docs/screenshots/6-recebendo-claro.png)
+
+### Pedido de autorização
+Ninguém entra sem o dono do computador clicar em **Aceitar**. Sem resposta em 60 segundos, o pedido é recusado sozinho.
+
+![Pedido de autorização](docs/screenshots/4-autorizar.png)
+
+### Faixa durante a sessão
+Fica no topo da tela de quem recebe ajuda, com o código de verificação e o botão **Encerrar**.
+
+![Faixa durante a sessão](docs/screenshots/5-faixa.png)
+
+### Ajustes
+Tema claro, escuro ou igual ao do Windows, seu nome e o código deste computador.
+
+![Ajustes](docs/screenshots/3-ajustes.png)
 
 ## Como usar
 
