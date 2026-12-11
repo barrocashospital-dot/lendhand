@@ -1,5 +1,7 @@
 // Código de acesso de 9 dígitos. Regra pura: não sabe nada de rede nem de Electron.
 export const CODE_LENGTH = 9;
+// Mantido do nome antigo (Ajuda Remota) de propósito: assim versões 1.0.x e o Lendhand se conectam entre si.
+// Nunca aparece na tela.
 export const PEER_PREFIX = 'ajudaremota-';
 
 /** @param {(max:number)=>number} randomInt devolve inteiro em [0, max) */

@@ -1,6 +1,6 @@
 {
-  "name": "ajuda-remota",
-  "version": "1.0.1",
+  "name": "lendhand",
+  "version": "1.1.0",
   "description": "Acesso remoto P2P gratuito para ajudar amigos no PC",
   "main": "src/main/main.js",
   "scripts": {
@@ -24,5 +24,5 @@
     "peerjs": "^1.5.5",
     "playwright-core": "^1.66.0"
   },
-  "homepage": "https://github.com/barrocashospital-dot/ajuda-remota"
+  "homepage": "https://github.com/barrocashospital-dot/lendhand"
 }

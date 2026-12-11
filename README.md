@@ -1,4 +1,6 @@
-# Ajuda Remota
+# Lendhand
+
+> *Lend a hand*: "dar uma mão". Ajude quem você gosta, direto de PC para PC.
 
 Acesso remoto **gratuito, de código aberto e direto de PC para PC**, para ajudar amigos e família no computador.
 Seu amigo passa um código, você digita, ele clica em **Aceitar** e pronto: você vê a tela e controla mouse e teclado.
@@ -45,7 +47,7 @@ Tema claro, escuro ou igual ao do Windows, seu nome e o código deste computador
 
 ## Como usar
 
-1. Baixe o `AjudaRemota-x.y.z.exe` na página de [Releases](../../releases/latest) (você e seu amigo).
+1. Baixe o `Lendhand-x.y.z.exe` na página de [Releases](../../releases/latest) (você e seu amigo).
 2. **Seu amigo** abre o app, clica no botão de copiar ao lado do código e te manda pelo WhatsApp.
    Depois clica em **Receber ajuda** (ou **Receber ajuda como administrador**).
 3. **Você** digita o código em **Ajudar alguém** e clica em **Conectar**.
@@ -115,6 +117,10 @@ nos casos de uso. Por isso os casos de uso são testados com versões falsas da 
 | **Tema** (`theme`) | Variáveis de cor CSS; "Sistema" segue o Windows | Trocar tema é instantâneo e salvo no PC | Toda cor nova precisa existir nos dois temas |
 | **Interface** | Electron com `sandbox` e `contextIsolation`; interface sem acesso ao Node | Visual bonito com HTML/CSS e segurança em camadas | Usa mais memória que um app nativo |
 
+## Atualizando da versão antiga (Ajuda Remota)
+
+O app se chamava **Ajuda Remota** até a versão 1.0.1. Ao abrir o Lendhand pela primeira vez, o código do seu PC e as conexões recentes são trazidos automaticamente. As versões antigas continuam se conectando com o Lendhand.
+
 ## Desenvolvimento
 
 ```powershell
@@ -122,10 +128,10 @@ npm install
 npm test          # testes de domínio, casos de uso e arquivos (node:test)
 npm start         # abre o app
 npm run e2e       # duas cópias do app se conectam de verdade pelo broker e testam tudo
-npm run dist      # gera dist/AjudaRemota-<versão>.exe
+npm run dist      # gera dist/Lendhand-<versão>.exe
 ```
 
-Para testar o `.exe` empacotado: `$env:AJR_EXE="dist\win-unpacked\Ajuda Remota.exe"; node test/e2e/session.e2e.mjs`.
+Para testar o `.exe` empacotado: `$env:AJR_EXE="dist\win-unpacked\Lendhand.exe"; node test/e2e/session.e2e.mjs`.
 
 ## Licença
 

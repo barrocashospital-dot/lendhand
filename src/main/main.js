@@ -9,6 +9,7 @@ import { createJsonRecentStore } from '../infrastructure/jsonRecentStore.js';
 import { createSettingsStore } from '../infrastructure/settingsStore.js';
 import { isElevated, relaunchElevated } from '../infrastructure/elevation.js';
 import { createDesktopWatcher } from '../infrastructure/desktopWatcher.js';
+import { migrateLegacyData } from '../infrastructure/legacyData.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..', '..');
@@ -18,7 +19,7 @@ const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.spli
 const hasFlag = (name) => process.argv.includes(`--${name}`);
 const profile = arg('profile');
 if (profile && /^[\w-]{1,20}$/.test(profile)) {
-  app.setPath('userData', path.join(app.getPath('appData'), `ajuda-remota-${profile}`));
+  app.setPath('userData', path.join(app.getPath('appData'), `lendhand-${profile}`));
 }
 const fakeInput = process.env.AJR_FAKE_INPUT === '1';
 
@@ -51,7 +52,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1040, height: 700, minWidth: 860, minHeight: 600,
     frame: false, backgroundColor: startDark() ? '#0a0c11' : '#f3f5f9', show: false,
-    title: 'Ajuda Remota',
+    title: 'Lendhand',
     icon: path.join(root, 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(here, '..', 'preload', 'preload.cjs'),
@@ -94,6 +95,12 @@ function setMode(mode) {
 
 app.whenReady().then(() => {
   const dir = app.getPath('userData');
+  if (!profile) {
+    // Quem usava o nome antigo (Ajuda Remota) mantém o código e as conexões recentes.
+    const appData = app.getPath('appData');
+    try { migrateLegacyData(dir, [path.join(appData, 'Ajuda Remota'), path.join(appData, 'ajuda-remota')]); }
+    catch (err) { console.error('migração', err); }
+  }
   settings = createSettingsStore(dir);
   recents = createJsonRecentStore(dir);
 
@@ -154,7 +161,7 @@ app.whenReady().then(() => {
   handle('window:maximize', () => { if (!win) return; win.isMaximized() ? win.unmaximize() : win.maximize(); });
   handle('window:fullscreen', () => { if (win) win.setFullScreen(!win.isFullScreen()); });
   handle('window:close', () => win?.close());
-  handle('open:repo', () => shell.openExternal('https://github.com/barrocashospital-dot/ajuda-remota'));
+  handle('open:repo', () => shell.openExternal('https://github.com/barrocashospital-dot/lendhand'));
 
   // Comandos do outro PC: só executa quando há sessão aceita, e valida de novo aqui (defesa em profundidade).
   ipcMain.on('input:exec', async (e, raw) => {

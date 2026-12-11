@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { buildElevatedScript } from '../../src/infrastructure/elevation.js';
 
 test('espera a cópia antiga fechar antes de abrir a nova', () => {
-  const s = buildElevatedScript({ exe: "C:\\Apps\\Ajuda Remota.exe", args: ['--host', '--name=Pedro Silva'], waitPids: [10, 20] });
+  const s = buildElevatedScript({ exe: "C:\\Apps\\Lendhand.exe", args: ['--host', '--name=Pedro Silva'], waitPids: [10, 20] });
   assert.ok(s.startsWith('Wait-Process -Id 10,20 -Timeout 30'));
   assert.ok(s.indexOf('Wait-Process') < s.indexOf('Start-Process'));
-  assert.match(s, /-FilePath 'C:\\Apps\\Ajuda Remota\.exe'/);
+  assert.match(s, /-FilePath 'C:\\Apps\\Lendhand\.exe'/);
   assert.match(s, /-ArgumentList '"--host"','"--name=Pedro Silva"'/);
 });
 test('escapa aspas simples no caminho', () => {

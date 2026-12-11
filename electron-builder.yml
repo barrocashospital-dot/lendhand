@@ -1,5 +1,5 @@
 ﻿appId: io.github.ajudaremota
-productName: Ajuda Remota
+productName: Lendhand
 copyright: MIT
 directories:
   output: dist
@@ -16,7 +16,7 @@ asarUnpack:
 win:
   target: portable
   icon: assets/icon.png
-  artifactName: AjudaRemota-${version}.exe
+  artifactName: Lendhand-${version}.exe
   requestedExecutionLevel: asInvoker
 portable:
   unicode: true

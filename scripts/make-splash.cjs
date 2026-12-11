@@ -5,7 +5,7 @@ const path = require('path');
 const W = 480, H = 270;
 const html = `<html><head><meta charset="utf-8"></head><body style="margin:0;width:${W}px;height:${H}px;background:#0f121a;font-family:'Segoe UI';color:#e8ebf3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden">
 <svg width="72" height="72" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><rect x="3" y="5" width="26" height="17" rx="4" fill="none" stroke="url(#g)" stroke-width="2.2"/><path d="M11 27h10M16 22v5" stroke="url(#g)" stroke-width="2.2" stroke-linecap="round"/><path d="M12.5 13.5l2.5 2.5 5-5" fill="none" stroke="url(#g)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<div style="font-size:24px;font-weight:700">Ajuda Remota</div>
+<div style="font-size:24px;font-weight:700">Lendhand</div>
 <div style="font-size:14px;color:#8b93a7">Abrindo… isso leva alguns segundos</div></body></html>`;
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ width: W, height: H, show: false, frame: false, useContentSize: true, webPreferences: { offscreen: true } });
