@@ -1,85 +1,128 @@
-// Tela inicial: código deste PC, formulário de conexão e sessões recentes.
+// Tela inicial: cartões (este computador + recentes) e painel de ações à direita.
 import { $, initials, timeAgo, maskCode, toast } from './dom.js';
 import { formatCode, normalizeCode } from '../domain/accessCode.js';
 
+const ICON_MONITOR = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
 const ICON_GO = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const ICON_EDIT = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
-const ICON_DEL = '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 
-export function createHomeView({ api, onConnect, onHost }) {
+export function createHomeView({ api, onConnect, onHost, onNewCode }) {
   const inCode = $('inCode');
   const inName = $('inName');
+  let recents = [];
+  let selected = null; // null = este computador; senão, código do recente
 
-  inCode.addEventListener('input', () => { inCode.value = maskCode(inCode.value); inCode.classList.remove('invalid'); });
-  inName.addEventListener('change', () => api.setName(inName.value.trim()));
+  const myName = () => inName.value.trim();
+
+  inCode.addEventListener('input', () => { inCode.value = maskCode(inCode.value); inCode.parentElement.classList.remove('invalid'); });
+  inName.addEventListener('change', () => api.setName(myName()));
 
   $('formConnect').addEventListener('submit', (e) => {
     e.preventDefault();
-    try {
-      const code = normalizeCode(inCode.value);
-      onConnect(code, inName.value.trim());
-    } catch (err) {
-      inCode.classList.remove('invalid'); void inCode.offsetWidth; inCode.classList.add('invalid');
+    try { onConnect(normalizeCode(inCode.value), myName()); }
+    catch (err) {
+      const box = inCode.parentElement;
+      box.classList.remove('invalid'); void box.offsetWidth; box.classList.add('invalid');
       toast(err.message, { error: true });
     }
   });
-  $('btnHomeCopy').addEventListener('click', async () => {
-    const btn = $('btnHomeCopy');
-    await api.copy($('homeCode').textContent);
-    btn.classList.add('done');
-    setTimeout(() => btn.classList.remove('done'), 1500);
-    toast('Código copiado! Cole no WhatsApp do seu amigo.');
-  });
-  $('btnHost').addEventListener('click', () => onHost(false));
-  $('btnHostAdmin').addEventListener('click', () => onHost(true));
 
-  async function renderRecents() {
-    const list = await api.recents.list();
+  async function copy(text, btn) {
+    await api.copy(text);
+    if (btn) { btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1500); }
+    toast('Código copiado! Cole no WhatsApp do seu amigo.');
+  }
+
+  // ---- painel: este computador ----
+  $('btnHomeCopy').onclick = () => copy($('homeCode').textContent, $('btnHomeCopy'));
+  $('btnHost').onclick = () => onHost(false);
+  $('btnHostAdmin').onclick = () => onHost(true);
+  $('btnHomeNewCode').onclick = () => onNewCode();
+  $('cardSelf').onclick = () => select(null);
+  $('cardSelf').onkeydown = (e) => { if (e.key === 'Enter') select(null); };
+
+  // ---- painel: recente escolhido ----
+  const current = () => recents.find((r) => r.code === selected);
+  $('prClose').onclick = () => select(null);
+  $('prConnect').onclick = () => current() && onConnect(current().code, myName());
+  $('prCopy').onclick = () => current() && copy(formatCode(current().code));
+  $('prDelete').onclick = async () => {
+    const r = current(); if (!r) return;
+    await api.recents.remove(r.code);
+    toast(`${r.name || 'Computador'} apagado da lista.`);
+    selected = null;
+    refresh();
+  };
+  $('prRename').onclick = () => {
+    const r = current(); if (!r) return;
+    $('prRenameForm').classList.toggle('hidden');
+    $('prRenameInput').value = r.name;
+    $('prRenameInput').focus();
+  };
+  $('prRenameForm').onsubmit = async (e) => {
+    e.preventDefault();
+    await api.recents.rename(selected, $('prRenameInput').value.trim());
+    $('prRenameForm').classList.add('hidden');
+    refresh();
+  };
+
+  function select(code) {
+    selected = code;
+    $('cardSelf').classList.toggle('selected', code === null);
+    document.querySelectorAll('#recentList .device').forEach((li) => li.classList.toggle('selected', li.dataset.code === code));
+    $('panelSelf').classList.toggle('hidden', code !== null);
+    $('panelRecent').classList.toggle('hidden', code === null);
+    $('prRenameForm').classList.add('hidden');
+    const r = current();
+    if (r) {
+      $('prName').textContent = r.name || 'Computador sem apelido';
+      $('prCode').textContent = formatCode(r.code);
+      $('prWhen').textContent = `Último acesso ${timeAgo(r.lastUsed)}`;
+    }
+  }
+
+  function renderRecents() {
     const ul = $('recentList');
     ul.replaceChildren();
-    $('recentEmpty').classList.toggle('hidden', list.length > 0);
-    list.forEach((r, i) => {
+    $('recentEmpty').classList.toggle('hidden', recents.length > 0);
+    $('recentCount').textContent = recents.length || '';
+    recents.forEach((r, i) => {
       const li = document.createElement('li');
-      li.className = 'recent';
-      li.style.animationDelay = `${i * 40}ms`;
-      const display = r.name || `PC ${formatCode(r.code)}`;
+      li.className = 'device recent';
+      li.tabIndex = 0;
+      li.dataset.code = r.code;
+      li.style.animationDelay = `${i * 35}ms`;
       li.innerHTML = `
-        <div class="avatar"></div>
-        <div class="info"><span class="name" spellcheck="false"></span><span class="meta mono"></span></div>
-        <button class="icon-btn go" title="Conectar">${ICON_GO}</button>
-        <button class="icon-btn edit" title="Dar um apelido">${ICON_EDIT}</button>
-        <button class="icon-btn del" title="Apagar da lista">${ICON_DEL}</button>`;
-      const av = li.querySelector('.avatar');
-      if (r.name) av.textContent = initials(r.name);
-      else av.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
-      const nameEl = li.querySelector('.name');
-      nameEl.textContent = display;
-      li.querySelector('.meta').textContent = `${formatCode(r.code)} · ${timeAgo(r.lastUsed)}`;
-
-      li.querySelector('.go').onclick = () => onConnect(r.code, inName.value.trim());
-      li.querySelector('.del').onclick = async () => { await api.recents.remove(r.code); renderRecents(); };
-      li.querySelector('.edit').onclick = () => {
-        nameEl.contentEditable = 'true';
-        nameEl.textContent = r.name;
-        nameEl.focus();
-        const save = async () => {
-          nameEl.contentEditable = 'false';
-          await api.recents.rename(r.code, nameEl.textContent.trim());
-          renderRecents();
-        };
-        nameEl.onblur = save;
-        nameEl.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); } if (e.key === 'Escape') { nameEl.textContent = r.name; nameEl.blur(); } };
-      };
+        <div class="device-top">
+          <span class="device-icon other"></span>
+          <button class="quick go" title="Conectar agora">Conectar ${ICON_GO}</button>
+        </div>
+        <strong class="device-name"></strong>
+        <span class="device-meta mono"></span>`;
+      const icon = li.querySelector('.device-icon');
+      if (r.name) icon.textContent = initials(r.name); else icon.innerHTML = ICON_MONITOR;
+      li.querySelector('.device-name').textContent = r.name || 'Computador sem apelido';
+      li.querySelector('.device-meta').textContent = `${formatCode(r.code)} · ${timeAgo(r.lastUsed)}`;
+      li.querySelector('.go').onclick = (e) => { e.stopPropagation(); onConnect(r.code, myName()); };
+      li.onclick = () => select(r.code);
+      li.onkeydown = (e) => { if (e.key === 'Enter') select(r.code); };
       ul.append(li);
     });
   }
 
+  async function refresh() {
+    recents = await api.recents.list();
+    if (selected && !current()) selected = null;
+    renderRecents();
+    select(selected);
+  }
+
   return {
-    render({ code, myName }) {
+    render({ code, myName: name }) {
       $('homeCode').textContent = formatCode(code);
-      if (myName && !inName.value) inName.value = myName;
-      renderRecents();
+      $('cardSelfCode').textContent = formatCode(code);
+      if (name && !inName.value) inName.value = name;
+      refresh();
     },
-    prefill(code) { inCode.value = maskCode(code); },
+    setName(name) { inName.value = name; },
   };
 }

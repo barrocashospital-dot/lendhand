@@ -1,6 +1,6 @@
 // Processo principal do Electron: janelas, IPC e acesso ao sistema (entrada, arquivos, elevação).
 // A interface (renderer) não tem acesso ao Node; só fala com este processo pela ponte do preload.
-import { app, BrowserWindow, ipcMain, desktopCapturer, screen, session, clipboard, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, desktopCapturer, screen, session, clipboard, shell, nativeTheme } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateCommand } from '../domain/inputCommands.js';
@@ -41,10 +41,16 @@ function getInput() {
   return input;
 }
 
+// Cor de fundo antes da página carregar, para não "piscar" no tema errado.
+function startDark() {
+  const t = settings.get().theme;
+  return t === 'dark' || (t === 'system' && nativeTheme.shouldUseDarkColors);
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1040, height: 700, minWidth: 860, minHeight: 600,
-    frame: false, backgroundColor: '#0a0c11', show: false,
+    frame: false, backgroundColor: startDark() ? '#0a0c11' : '#f3f5f9', show: false,
     title: 'Ajuda Remota',
     icon: path.join(root, 'assets', 'icon.png'),
     webPreferences: {
@@ -108,11 +114,12 @@ app.whenReady().then(() => {
     let code = s.code;
     try { if (forcedCode) code = normalizeCode(forcedCode); } catch {}
     return {
-      code, myName: arg('name') ?? s.myName, elevated, autoHost: hasFlag('host'),
+      code, myName: arg('name') ?? s.myName, theme: s.theme, elevated, autoHost: hasFlag('host'),
       version: app.getVersion(), profile: profile ?? null, selftest,
     };
   });
   handle('settings:newCode', () => settings.newCode().code);
+  handle('settings:setTheme', (t) => { settings.setTheme(String(t)); });
   handle('settings:setName', (n) => { settings.setName(String(n ?? '')); });
   handle('recents:list', () => recents.list());
   handle('recents:add', (e) => recents.add({ code: e?.code }));

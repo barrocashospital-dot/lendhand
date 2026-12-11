@@ -8,12 +8,16 @@ Seu amigo passa um código, você digita, ele clica em **Aceitar** e pronto: voc
 - **Sem servidor próprio e sem banco de dados**: as sessões recentes ficam salvas só no seu PC.
 - **Você sempre autoriza**: nenhuma conexão acontece sem clicar em **Aceitar**. Uma faixa fica visível com o botão **Encerrar**.
 - **Modo administrador**: permite que quem ajuda use o PowerShell de administrador, instaladores e o Gerenciador de Tarefas.
+- **Avisos inteligentes**: quem ajuda é avisado quando o amigo está na janela do UAC ou quando uma janela de administrador bloqueia o controle. A imagem volta sozinha depois do UAC.
+- **Tema claro e escuro** (ou igual ao do Windows).
 
-![Tela inicial](docs/screenshots/1-inicio.png)
-
-| Recebendo ajuda | Pedido de autorização |
+| Tema escuro | Tema claro |
 |---|---|
-| ![Recebendo](docs/screenshots/2-recebendo.png) | ![Autorizar](docs/screenshots/3-autorizar.png) |
+| ![Início no tema escuro](docs/screenshots/1-inicio-escuro.png) | ![Início no tema claro](docs/screenshots/2-inicio-claro.png) |
+
+| Recebendo ajuda | Pedido de autorização | Ajustes |
+|---|---|---|
+| ![Recebendo](docs/screenshots/6-recebendo-claro.png) | ![Autorizar](docs/screenshots/4-autorizar.png) | ![Ajustes](docs/screenshots/3-ajustes.png) |
 
 Faixa que fica no topo da tela de quem recebe ajuda durante a sessão:
 
@@ -50,6 +54,7 @@ src/
 │   ├── inputCommands.js   validação dos comandos de mouse/teclado
 │   ├── keymap.js          tecla do navegador → tecla do Windows
 │   ├── recentSessions.js  lista de sessões recentes
+│   ├── sessionNotice.js   avisos sobre a tela do amigo (UAC / janela de admin)
 │   └── verification.js    código de verificação a partir das chaves da conexão
 ├── application/     Casos de uso. Dependem só de "portas" (contratos), não de implementações.
 │   ├── ports.js           contratos: Signaling, Channel, ScreenSource, InputExecutor, RecentStore
@@ -60,7 +65,8 @@ src/
 │   ├── screenCapture.js   captura de tela
 │   ├── windowsInput.js    SendInput do Windows via koffi
 │   ├── jsonFile.js, jsonRecentStore.js, settingsStore.js   arquivos JSON locais
-│   └── elevation.js       detectar e reabrir como administrador
+│   ├── elevation.js       detectar e reabrir como administrador
+│   └── desktopWatcher.js  detectar a tela do UAC e janelas de administrador em foco
 ├── main/            Processo principal do Electron (janela, IPC, permissões)
 ├── preload/         Ponte segura entre a interface e o processo principal
 └── renderer/        Interface (telas e controladores)
@@ -81,10 +87,12 @@ nos casos de uso. Por isso os casos de uso são testados com versões falsas da 
 | **Validação de comandos** (`inputCommands`) | Lista fechada de comandos, validada **duas vezes** (interface e processo principal) | Um app modificado do outro lado não consegue mandar nada além de mouse e teclado | Comandos novos (ex.: arquivos) exigem mexer no domínio e nos testes |
 | **Controle do Windows** (`windowsInput`) | `SendInput` via koffi | Sem compilar nada; funciona em qualquer Windows 10/11 x64 | Só Windows. Teclas especiais do sistema (Ctrl+Alt+Del) não passam |
 | **Modo administrador** (`elevation`) | Reabrir o próprio app como administrador | Controla janelas de administrador sem instalar serviço | Não alcança a tela do UAC. Precisa do "Sim" do amigo toda vez |
+| **Avisos de UAC/admin** (`desktopWatcher`) | Verifica a cada 0,7 s qual "área de trabalho" está ativa e se a janela em foco é de administrador | Quem ajuda entende por que travou e a imagem é recapturada sozinha depois do UAC | Um pouquinho de processamento durante a sessão; não consegue mostrar a janela do UAC, só avisar |
 | **Captura de tela** (`screenCapture`) | Monitor principal, até 30 fps, prioridade em nitidez | Texto legível e sem janela de escolha de tela | Sem vários monitores. Telas 4K usam mais internet |
 | **Sessões recentes** (`jsonRecentStore`) | JSON local com escrita atômica, máximo de 20 | Sem banco de dados; se o arquivo corromper, o app abre com lista vazia | Não sincroniza entre PCs |
 | **Faixa de sessão** | Janela sempre no topo, invisível na transmissão | O amigo sempre sabe que tem alguém conectado, e a faixa não cobre a tela de quem ajuda | Ocupa um pedaço do topo da tela do amigo |
 | **Empacotamento** | electron-builder `portable` (um `.exe`) | Só baixar e abrir | Arquivo grande (~106 MB). Leva uns 12 s para abrir porque descompacta a cada uso (mostra uma tela de "Abrindo…"). Sem compressão abriria em ~7 s, mas o arquivo teria 361 MB. Sem assinatura digital, o Windows avisa na 1ª vez |
+| **Tema** (`theme`) | Variáveis de cor CSS; "Sistema" segue o Windows | Trocar tema é instantâneo e salvo no PC | Toda cor nova precisa existir nos dois temas |
 | **Interface** | Electron com `sandbox` e `contextIsolation`; interface sem acesso ao Node | Visual bonito com HTML/CSS e segurança em camadas | Usa mais memória que um app nativo |
 
 ## Desenvolvimento

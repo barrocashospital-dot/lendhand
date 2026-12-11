@@ -7,7 +7,8 @@ function sanitize(raw) {
   let code;
   try { code = normalizeCode(raw?.code); } catch { code = generateCode(); }
   const myName = typeof raw?.myName === 'string' ? raw.myName.slice(0, 40) : '';
-  return { code, myName };
+  const theme = ['system', 'light', 'dark'].includes(raw?.theme) ? raw.theme : 'system';
+  return { code, myName, theme };
 }
 
 export function createSettingsStore(dir) {
@@ -16,6 +17,7 @@ export function createSettingsStore(dir) {
   return {
     get,
     newCode() { const s = { ...get(), code: generateCode() }; f.write(s); return s; },
+    setTheme(theme) { const s = sanitize({ ...get(), theme }); f.write(s); return s; },
     setName(name) { const s = { ...get(), myName: String(name).slice(0, 40) }; f.write(s); return s; },
   };
 }

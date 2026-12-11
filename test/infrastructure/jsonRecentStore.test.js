@@ -31,3 +31,12 @@ test('código do PC é fixo e só muda quando pedido', () => {
   assert.notEqual(b, a);
   assert.equal(createSettingsStore(dir).get().code, b);
 });
+
+test('tema salvo; valor inválido volta para "system"', () => {
+  const dir = tmp();
+  assert.equal(createSettingsStore(dir).get().theme, 'system');
+  createSettingsStore(dir).setTheme('light');
+  assert.equal(createSettingsStore(dir).get().theme, 'light');
+  createSettingsStore(dir).setTheme('rosa');
+  assert.equal(createSettingsStore(dir).get().theme, 'system');
+});

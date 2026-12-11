@@ -1,6 +1,6 @@
 {
   "name": "ajuda-remota",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Acesso remoto P2P gratuito para ajudar amigos no PC",
   "main": "src/main/main.js",
   "scripts": {

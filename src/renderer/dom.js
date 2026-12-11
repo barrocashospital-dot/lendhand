@@ -1,9 +1,12 @@
 // Utilidades de interface compartilhadas pelas telas.
 export const $ = (id) => document.getElementById(id);
 
-const VIEWS = ['home', 'host', 'viewer', 'banner'];
+const VIEWS = ['home', 'settings', 'host', 'viewer', 'banner'];
+const IN_SHELL = ['home', 'settings']; // telas que mostram a barra lateral
 export function showView(name) {
   for (const v of VIEWS) $(`view-${v}`).classList.toggle('hidden', v !== name);
+  $('shell').classList.toggle('hidden', !IN_SHELL.includes(name));
+  document.querySelectorAll('[data-nav]').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
   document.body.classList.toggle('banner-mode', name === 'banner');
 }
 

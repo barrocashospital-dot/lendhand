@@ -22,62 +22,138 @@
   </div>
 </header>
 
-<!-- INÍCIO -->
-<main id="view-home" class="view">
-  <section class="hero">
-    <h1>Ajude quem você gosta,<br><span class="grad">direto de PC para PC.</span></h1>
-    <p>Conexão direta e criptografada. Nada passa por servidor nosso, nada fica salvo na nuvem.</p>
-  </section>
-
-  <section class="cards">
-    <article class="card">
-      <div class="card-icon receive"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
-      <h2>Receber ajuda</h2>
-      <p class="muted">Passe o seu código para quem vai ajudar. Você aprova cada acesso e pode encerrar quando quiser.</p>
-      <div class="mycode">
-        <span class="label">Seu código</span>
-        <span id="homeCode" class="code mono">— — —</span>
-        <button id="btnHomeCopy" class="icon-btn copy" title="Copiar código para mandar ao seu amigo" aria-label="Copiar código">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
-        </button>
-      </div>
-      <div class="actions">
-        <button id="btnHost" class="btn primary">Receber ajuda</button>
-        <button id="btnHostAdmin" class="btn admin-btn">
-          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg>
-          Receber ajuda como administrador
-        </button>
-      </div>
-      <p class="hint">Use o modo administrador se a pessoa precisar mexer no PowerShell de administrador, Gerenciador de Tarefas ou instaladores.</p>
-    </article>
-
-    <article class="card">
-      <div class="card-icon give"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-      <h2>Ajudar alguém</h2>
-      <p class="muted">Digite o código que aparece no computador do seu amigo.</p>
-      <form id="formConnect" autocomplete="off">
-        <label class="field">
-          <span>Código do amigo</span>
-          <input id="inCode" class="mono big" inputmode="numeric" placeholder="000 000 000" maxlength="11" required>
-        </label>
-        <label class="field">
-          <span>Seu nome <small>(aparece para o seu amigo)</small></span>
-          <input id="inName" maxlength="40" placeholder="Ex.: Pedro">
-        </label>
-        <button class="btn primary wide" type="submit">Conectar</button>
-      </form>
-    </article>
-  </section>
-
-  <section class="recents">
-    <div class="section-head">
-      <h3>Sessões recentes</h3>
-      <span class="muted small">Salvas só neste computador</span>
+<!-- CASCA COM BARRA LATERAL (início e ajustes) -->
+<div id="shell" class="shell">
+  <nav class="sidebar" aria-label="Navegação">
+    <button class="nav-btn active" data-nav="home" title="Conexões" aria-label="Conexões">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+    </button>
+    <button class="nav-btn" data-nav="host" title="Receber ajuda" aria-label="Receber ajuda">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+    </button>
+    <button class="nav-btn" data-nav="settings" title="Ajustes" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    </button>
+    <span class="nav-spacer"></span>
+    <button id="themeQuick" class="nav-btn" title="Alternar claro/escuro" aria-label="Alternar tema">
+      <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <div class="profile" title="Seu nome aparece para quem você ajuda">
+      <div id="profileAvatar" class="avatar sm">?</div>
+      <span id="profileName" class="profile-name">Você</span>
     </div>
-    <ul id="recentList" class="recent-list"></ul>
-    <p id="recentEmpty" class="empty">Quando você ajudar alguém, a conexão aparece aqui para reconectar com um clique.</p>
-  </section>
-</main>
+  </nav>
+
+  <!-- INÍCIO -->
+  <main id="view-home" class="view home">
+    <section class="col-main">
+      <form id="formConnect" class="connect-bar" autocomplete="off">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <input id="inCode" class="mono" inputmode="numeric" placeholder="Código do amigo (9 dígitos)" maxlength="11" required aria-label="Código do amigo">
+        </div>
+        <button class="btn primary" type="submit">Conectar
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <label class="as-name">Aparecer para o amigo como <input id="inName" maxlength="40" placeholder="seu nome"></label>
+
+      <details class="group" open>
+        <summary><svg class="caret" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Este computador</summary>
+        <ul class="recent-grid">
+          <li id="cardSelf" class="device self selected" tabindex="0">
+            <div class="device-top">
+              <span class="device-icon self"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+              <span class="pill ok">Pronto</span>
+            </div>
+            <strong class="device-name">Meu computador</strong>
+            <span id="cardSelfCode" class="device-meta mono">— — —</span>
+          </li>
+        </ul>
+      </details>
+
+      <details class="group" open>
+        <summary><svg class="caret" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>Conexões recentes <span id="recentCount" class="count"></span></summary>
+        <ul id="recentList" class="recent-grid"></ul>
+        <p id="recentEmpty" class="empty">Quando você ajudar alguém, o computador aparece aqui para reconectar com um clique.</p>
+      </details>
+    </section>
+
+    <!-- painel da direita: este computador -->
+    <aside id="panelSelf" class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Este computador</span>
+        <span class="status-dot ok">Pronto para receber</span>
+      </div>
+      <div class="code-box">
+        <span class="label">Seu código</span>
+        <div class="code-row">
+          <span id="homeCode" class="code mono">— — —</span>
+          <button id="btnHomeCopy" class="icon-btn copy" title="Copiar código para mandar ao seu amigo" aria-label="Copiar código">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul class="actions-list">
+        <li><button id="btnHost" class="action"><span class="a-icon green"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span>Receber ajuda</button></li>
+        <li><button id="btnHostAdmin" class="action"><span class="a-icon amber"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg></span>Receber ajuda como administrador</button></li>
+        <li><button id="btnHomeNewCode" class="action"><span class="a-icon blue"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></span>Gerar código novo</button></li>
+      </ul>
+      <p class="hint">Use o modo administrador se a pessoa precisar mexer no PowerShell de administrador, Gerenciador de Tarefas ou instaladores.</p>
+    </aside>
+
+    <!-- painel da direita: computador recente escolhido -->
+    <aside id="panelRecent" class="panel hidden">
+      <div class="panel-head">
+        <span id="prName" class="panel-title">PC</span>
+        <button id="prClose" class="icon-btn" title="Voltar para este computador" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="code-box">
+        <span class="label">Código</span>
+        <div class="code-row"><span id="prCode" class="code mono"></span></div>
+        <span id="prWhen" class="device-meta"></span>
+      </div>
+      <ul class="actions-list">
+        <li><button id="prConnect" class="action"><span class="a-icon green"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M10 9l2 2 3-3"/></svg></span>Controlar este computador</button></li>
+        <li><button id="prRename" class="action"><span class="a-icon blue"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></span>Dar um apelido</button></li>
+        <li><button id="prCopy" class="action"><span class="a-icon amber"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></span>Copiar código</button></li>
+        <li><button id="prDelete" class="action danger"><span class="a-icon red"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>Apagar da lista</button></li>
+      </ul>
+      <form id="prRenameForm" class="rename hidden">
+        <input id="prRenameInput" maxlength="40" placeholder="Ex.: PC da Mãe">
+        <button class="btn primary small" type="submit">Salvar</button>
+      </form>
+    </aside>
+  </main>
+
+  <!-- AJUSTES -->
+  <main id="view-settings" class="view settings hidden">
+    <div class="settings-wrap">
+      <h2>Ajustes</h2>
+      <section class="setting">
+        <div><strong>Aparência</strong><p class="muted">Escolha o tema do app.</p></div>
+        <div class="segmented" role="radiogroup" aria-label="Tema">
+          <button data-theme-opt="system" role="radio">Sistema</button>
+          <button data-theme-opt="light" role="radio">Claro</button>
+          <button data-theme-opt="dark" role="radio">Escuro</button>
+        </div>
+      </section>
+      <section class="setting">
+        <div><strong>Seu nome</strong><p class="muted">Aparece para o amigo quando você pede para acessar.</p></div>
+        <input id="setName" class="text" maxlength="40" placeholder="Ex.: Pedro">
+      </section>
+      <section class="setting">
+        <div><strong>Código deste computador</strong><p class="muted">Gere outro se alguém indesejado souber o atual.</p></div>
+        <div class="row-inline"><span id="setCode" class="mono code-sm"></span><button id="btnSetNewCode" class="btn ghost small">Gerar novo</button></div>
+      </section>
+      <section class="setting">
+        <div><strong>Sobre</strong><p class="muted">Ajuda Remota <span id="setVersion"></span> · código aberto (MIT)</p></div>
+        <button id="btnRepo" class="btn ghost small">Ver no GitHub</button>
+      </section>
+    </div>
+  </main>
+</div>
 
 <!-- RECEBENDO AJUDA -->
 <main id="view-host" class="view hidden">

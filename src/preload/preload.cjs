@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('api', {
   info: inv('app:info'),
   newCode: inv('settings:newCode'),
   setName: inv('settings:setName'),
+  setTheme: inv('settings:setTheme'),
   recents: { list: inv('recents:list'), add: inv('recents:add'), rename: inv('recents:rename'), remove: inv('recents:remove') },
   copy: inv('clipboard:write'),
   hostState: inv('host:state'),
