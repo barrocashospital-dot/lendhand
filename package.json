@@ -1,0 +1,30 @@
+{
+  "name": "ajuda-remota",
+  "version": "1.0.0",
+  "description": "Acesso remoto P2P gratuito para ajudar amigos no PC",
+  "main": "src/main/main.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "node --test \"test/{domain,application,infrastructure}/*.test.js\"",
+    "build": "node scripts/build-renderer.mjs",
+    "start": "npm run build && electron .",
+    "e2e": "npm run build && node test/e2e/session.e2e.mjs",
+    "dist": "npm run build && electron-builder --win portable"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "koffi": "^3.5.0",
+    "peerjs": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
+  }
+}
