@@ -1,6 +1,6 @@
 {
   "name": "lendhand",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Acesso remoto P2P gratuito para ajudar amigos no PC",
   "main": "src/main/main.js",
   "scripts": {

@@ -52,7 +52,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1040, height: 700, minWidth: 860, minHeight: 600,
     frame: false, backgroundColor: startDark() ? '#0a0c11' : '#f3f5f9', show: false,
-    title: 'Lendhand',
+    title: 'LendHand',
     icon: path.join(root, 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(here, '..', 'preload', 'preload.cjs'),

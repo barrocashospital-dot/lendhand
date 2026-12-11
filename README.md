@@ -1,4 +1,10 @@
-# Lendhand
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/lendhand-fundo-escuro.svg">
+    <img src="assets/brand/lendhand-fundo-claro.svg" alt="LendHand" width="360">
+  </picture>
+</p>
+
 
 > *Lend a hand*: "dar uma mão". Ajude quem você gosta, direto de PC para PC.
 
@@ -47,7 +53,7 @@ Tema claro, escuro ou igual ao do Windows, seu nome e o código deste computador
 
 ## Como usar
 
-1. Baixe o `Lendhand-x.y.z.exe` na página de [Releases](../../releases/latest) (você e seu amigo).
+1. Baixe o `LendHand-x.y.z.exe` na página de [Releases](../../releases/latest) (você e seu amigo).
 2. **Seu amigo** abre o app, clica no botão de copiar ao lado do código e te manda pelo WhatsApp.
    Depois clica em **Receber ajuda** (ou **Receber ajuda como administrador**).
 3. **Você** digita o código em **Ajudar alguém** e clica em **Conectar**.
@@ -119,7 +125,7 @@ nos casos de uso. Por isso os casos de uso são testados com versões falsas da 
 
 ## Atualizando da versão antiga (Ajuda Remota)
 
-O app se chamava **Ajuda Remota** até a versão 1.0.1. Ao abrir o Lendhand pela primeira vez, o código do seu PC e as conexões recentes são trazidos automaticamente. As versões antigas continuam se conectando com o Lendhand.
+O app se chamava **Ajuda Remota** até a versão 1.0.1. Ao abrir o LendHand pela primeira vez, o código do seu PC e as conexões recentes são trazidos automaticamente. As versões antigas continuam se conectando com o LendHand.
 
 ## Desenvolvimento
 
@@ -128,10 +134,10 @@ npm install
 npm test          # testes de domínio, casos de uso e arquivos (node:test)
 npm start         # abre o app
 npm run e2e       # duas cópias do app se conectam de verdade pelo broker e testam tudo
-npm run dist      # gera dist/Lendhand-<versão>.exe
+npm run dist      # gera dist/LendHand-<versão>.exe
 ```
 
-Para testar o `.exe` empacotado: `$env:AJR_EXE="dist\win-unpacked\Lendhand.exe"; node test/e2e/session.e2e.mjs`.
+Para testar o `.exe` empacotado: `$env:AJR_EXE="dist\win-unpacked\LendHand.exe"; node test/e2e/session.e2e.mjs`.
 
 ## Licença
 
