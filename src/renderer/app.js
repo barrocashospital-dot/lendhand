@@ -44,6 +44,10 @@ async function main() {
     });
   });
 
+  // Na tela cheia, esconde a barra de título para a tela do amigo aparecer maior.
+  const syncFullscreen = () => document.body.classList.toggle('fullscreen', innerHeight >= screen.height && innerWidth >= screen.width);
+  window.addEventListener('resize', syncFullscreen);
+
   home.render(info);
   showView('home');
   if (info.autoHost) host.start(info);

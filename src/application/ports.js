@@ -8,6 +8,7 @@
  * @property {(cb:(msg:object)=>void)=>void} onMessage
  * @property {(cb:()=>void)=>void} onClose
  * @property {(stream:MediaStream)=>void} sendStream      host -> viewer
+ * @property {(stream:MediaStream)=>void} replaceStream   troca a imagem sem reconectar
  * @property {(cb:(stream:MediaStream)=>void)=>void} onStream
  * @property {()=>Promise<{local:string, remote:string}>} fingerprints  impressões DTLS
  * @property {()=>void} close

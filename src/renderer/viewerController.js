@@ -26,7 +26,19 @@ export function createViewerController({ api, onExit }) {
     $('btnViewerCancel').textContent = cancelLabel;
   };
 
+  // Avisos sobre a tela do amigo (UAC ou janela de administrador).
+  function onNotice(n) {
+    const el = $('viewerNotice');
+    if (n.secure) {
+      el.innerHTML = '<strong>Seu amigo está numa janela de permissão do Windows (UAC).</strong> Ela aparece só para ele, por segurança. Peça para ele clicar em <em>Sim</em> ou <em>Não</em> — a imagem volta sozinha.';
+    } else if (n.adminWindow) {
+      el.innerHTML = '<strong>A janela em foco é de administrador.</strong> No modo normal o Windows bloqueia seu mouse e teclado nela. Peça para seu amigo clicar fora dela, ou reconectar usando <em>Receber ajuda como administrador</em>.';
+    }
+    el.classList.toggle('hidden', !n.secure && !n.adminWindow);
+  }
+
   function onState(state, data) {
+    if (state !== 'connected') $('viewerNotice').classList.add('hidden');
     if (state === 'connected') {
       if (data.stream && video.srcObject !== data.stream) video.srcObject = data.stream;
       if (!data.stream) return showOverlay('Conectado! Recebendo a imagem…');
@@ -115,7 +127,7 @@ export function createViewerController({ api, onExit }) {
       $('viewerCode').textContent = formatCode(code);
       $('viewerVerify').classList.add('hidden');
       showView('viewer');
-      session = createViewerSession({ signaling: createPeerSignaling(), recents: api.recents, onState });
+      session = createViewerSession({ signaling: createPeerSignaling(), recents: api.recents, onState, onNotice });
       try { await session.connect(code, myName); }
       catch (e) { showOverlay(e.message, { error: true, cancelLabel: 'Voltar' }); }
     },

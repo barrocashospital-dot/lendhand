@@ -117,3 +117,29 @@ test('encerrar pelo botão avisa o outro lado', async () => {
   assert.equal(signaling.destroyed, true);
   assert.equal(host.state, 'idle');
 });
+
+test('tela do UAC: avisa quem ajuda e recaptura quando ela fecha', async () => {
+  const signaling = fakeSignaling();
+  let n = 0; const released = [];
+  const screen = { capture: async () => `STREAM${++n}`, release: (s) => released.push(s) };
+  const host = createHostSession({ signaling, screen, input: { execute() {} }, askConsent: async () => true });
+  await host.start('482913507');
+  const { host: h, viewer: v } = channelPair();
+  const got = []; v.onMessage((m) => got.push(m));
+  signaling.deliver(h);
+  v.send({ t: 'hello', name: 'X' });
+  await tick(40);
+  await host.reportDesktop({ secure: true, adminWindow: false }, { secure: false, adminWindow: false });
+  await host.reportDesktop({ secure: false, adminWindow: false }, { secure: true, adminWindow: false });
+  await tick(40);
+  assert.deepEqual(got.filter((m) => m.t === 'notice').map((m) => m.secure), [true, false]);
+  assert.deepEqual(h.replaced, ['STREAM2']);
+  assert.deepEqual(released, ['STREAM1']);
+});
+
+test('aviso fora de sessão é ignorado', async () => {
+  const { host, signaling } = setup();
+  await host.start('482913507');
+  await host.reportDesktop({ secure: true, adminWindow: false }, {});
+  assert.equal(host.state, 'waiting');
+});

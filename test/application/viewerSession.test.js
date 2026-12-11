@@ -69,3 +69,21 @@ test('outro lado encerra', async () => {
   await tick(40);
   assert.equal(viewer.state, 'ended');
 });
+
+test('repassa avisos válidos só durante a sessão', async () => {
+  const pair = channelPair();
+  const notices = [];
+  const viewer = createViewerSession({
+    signaling: { connect: async () => pair.viewer }, recents: { add: async () => {} },
+    onNotice: (n) => notices.push(n),
+  });
+  await viewer.connect('482913507', 'Eu');
+  pair.host.send({ t: 'notice', secure: true, adminWindow: false }); // antes do aceite: ignorado
+  await tick(40);
+  pair.host.send({ t: 'accepted' });
+  await tick(40);
+  pair.host.send({ t: 'notice', secure: false, adminWindow: true });
+  pair.host.send({ t: 'notice', secure: 'x', adminWindow: true });
+  await tick(40);
+  assert.deepEqual(notices, [{ t: 'notice', secure: false, adminWindow: true }]);
+});

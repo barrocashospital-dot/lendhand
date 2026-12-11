@@ -77,6 +77,12 @@ function wrap(peer, conn, { ownsPeer }) {
       // Prioriza nitidez de texto em vez de fluidez, como em acesso remoto.
       stream.getVideoTracks().forEach((t) => { t.contentHint = 'detail'; });
     },
+    replaceStream(stream) {
+      const track = stream.getVideoTracks()[0];
+      track.contentHint = 'detail';
+      const sender = call?.peerConnection?.getSenders().find((x) => x.track?.kind === 'video' || x.track === null);
+      sender?.replaceTrack(track);
+    },
     async fingerprints() {
       const local = fingerprintFromSdp(pc?.localDescription?.sdp);
       const remote = fingerprintFromSdp(pc?.remoteDescription?.sdp);

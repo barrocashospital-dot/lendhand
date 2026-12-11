@@ -15,4 +15,5 @@ contextBridge.exposeInMainWorld('api', {
   win: { minimize: inv('window:minimize'), maximize: inv('window:maximize'), close: inv('window:close'), fullscreen: inv('window:fullscreen') },
   openRepo: inv('open:repo'),
   input: (cmd) => ipcRenderer.send('input:exec', cmd),
+  onDesktop: (cb) => ipcRenderer.on('host:desktop', (_e, now, prev) => cb(now, prev)),
 });

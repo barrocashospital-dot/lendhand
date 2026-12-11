@@ -69,6 +69,26 @@ try {
   await pb.screenshot({ path: `${shots}/4-ajudando.png` });
   await pa.screenshot({ path: `${shots}/5-faixa.png` });
 
+  // tela do UAC: simula o Windows trocando para a tela protegida e voltando
+  const desktop = (now, prev) => A.evaluate(({ BrowserWindow }, [n, p]) => BrowserWindow.getAllWindows()[0].webContents.send('host:desktop', n, p), [now, prev]);
+  await desktop({ secure: true, adminWindow: false }, { secure: false, adminWindow: false });
+  await pb.waitForSelector('#viewerNotice:not(.hidden)', { timeout: 10000 });
+  assert.match(await pb.textContent('#viewerNotice'), /UAC/);
+  await desktop({ secure: false, adminWindow: false }, { secure: true, adminWindow: false });
+  await pb.waitForSelector('#viewerNotice.hidden', { state: 'attached', timeout: 10000 });
+  const frames = await pb.evaluate(() => new Promise((res) => {
+    const v = document.querySelector('#remote'); let n = 0;
+    const tick = () => { n++; if (n < 10) v.requestVideoFrameCallback(tick); else res(n); };
+    v.requestVideoFrameCallback(tick); setTimeout(() => res(n), 8000);
+  }));
+  assert.ok(frames >= 10, `imagem não voltou (${frames} quadros)`);
+  step('tela do UAC: aviso aparece e a imagem volta depois');
+  await desktop({ secure: false, adminWindow: true }, { secure: false, adminWindow: false });
+  await pb.waitForSelector('#viewerNotice:not(.hidden)', { timeout: 10000 });
+  assert.match(await pb.textContent('#viewerNotice'), /administrador/);
+  await desktop({ secure: false, adminWindow: false }, { secure: false, adminWindow: true });
+  step('janela de administrador em foco: aviso aparece');
+
   // comandos: mouse e teclado chegam e são executados (registrados) no host
   const box = await pb.locator('#remote').boundingBox();
   await pb.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

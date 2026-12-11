@@ -8,6 +8,7 @@ import { normalizeCode } from '../domain/accessCode.js';
 import { createJsonRecentStore } from '../infrastructure/jsonRecentStore.js';
 import { createSettingsStore } from '../infrastructure/settingsStore.js';
 import { isElevated, relaunchElevated } from '../infrastructure/elevation.js';
+import { createDesktopWatcher } from '../infrastructure/desktopWatcher.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..', '..');
@@ -28,6 +29,7 @@ let captureAllowed = false;
 let input = null;
 let settings, recents;
 let selftest = null;
+let watcher = null;
 const elevated = isElevated();
 
 function getInput() {
@@ -121,6 +123,16 @@ app.whenReady().then(() => {
     hostState = String(s);
     captureAllowed = hostState === 'asking' || hostState === 'connected';
     if (hostState !== 'connected' && input) input.releaseAll();
+    // Durante a sessão, observa a tela protegida do UAC e janelas de administrador em foco.
+    if (hostState === 'connected') {
+      try {
+        watcher ??= createDesktopWatcher({
+          selfElevated: elevated,
+          onChange: (now, prev) => win?.webContents.send('host:desktop', now, prev),
+        });
+        watcher.start();
+      } catch (err) { console.error('watcher', err); }
+    } else watcher?.stop();
   });
   handle('host:elevate', async (code, name) => {
     const args = ['--host', `--code=${normalizeCode(code)}`, `--name=${String(name ?? '').replace(/["\r\n]/g, '').slice(0, 40)}`];

@@ -99,6 +99,8 @@ export function createHostController({ api, onExit }) {
     api.hostState('idle');
   }
 
+  api.onDesktop((now, prev) => session?.reportDesktop(now, prev));
+
   $('btnBannerEnd').onclick = () => session?.endSession();
   $('btnStopHost').onclick = () => { stop(); onExit(); };
   $('btnCopy').onclick = async () => { await api.copy(formatCode(code)); toast('Código copiado. Cole no WhatsApp do seu amigo.'); };

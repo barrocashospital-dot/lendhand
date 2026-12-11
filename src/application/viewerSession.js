@@ -2,9 +2,10 @@
 import { normalizeCode, peerIdFor } from '../domain/accessCode.js';
 import { validateCommand } from '../domain/inputCommands.js';
 import { verificationCode } from '../domain/verification.js';
+import { validateNotice } from '../domain/sessionNotice.js';
 import { CONTROL } from './ports.js';
 
-export function createViewerSession({ signaling, recents, onState = () => {}, acceptTimeoutMs = 75_000 }) {
+export function createViewerSession({ signaling, recents, onState = () => {}, onNotice = () => {}, acceptTimeoutMs = 75_000 }) {
   let state = 'idle';
   let ch = null;
   let stream = null;
@@ -46,6 +47,7 @@ export function createViewerSession({ signaling, recents, onState = () => {}, ac
         } else if (m?.t === CONTROL.DENIED) finish('denied', { code });
         else if (m?.t === CONTROL.BUSY) finish('busy', { code });
         else if (m?.t === CONTROL.BYE) finish('ended', { code });
+        else if (state === 'connected') { const n = validateNotice(m); if (n) onNotice(n); }
       });
       ch.send({ t: CONTROL.HELLO, name: String(myName ?? '').slice(0, 40) });
       set('waiting-accept', { code });

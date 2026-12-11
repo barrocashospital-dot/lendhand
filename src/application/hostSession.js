@@ -97,6 +97,25 @@ export function createHostSession({
       await signaling.listen(peerIdFor(code));
       set('waiting');
     },
+    /**
+     * Estado da tela do Windows mudou (ver desktopWatcher). Avisa quem ajuda e, quando a tela
+     * protegida do UAC fecha, recaptura a tela: a captura antiga pode ficar congelada.
+     */
+    async reportDesktop(now, prev = {}) {
+      if (state !== 'connected' || !current) return;
+      const { ch } = current;
+      try { ch.send({ t: 'notice', secure: !!now.secure, adminWindow: !!now.adminWindow }); } catch {}
+      if (prev.secure && !now.secure) {
+        try {
+          const fresh = await screen.capture();
+          if (current?.ch !== ch) { screen.release(fresh); return; }
+          const old = current.stream;
+          ch.replaceStream(fresh);
+          current.stream = fresh;
+          if (old) screen.release(old);
+        } catch { /* mantém a captura antiga */ }
+      }
+    },
     /** Encerra a sessão atual, mas continua esperando novos pedidos. */
     endSession() { endCurrent(true); },
     stop() {

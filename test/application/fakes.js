@@ -10,6 +10,8 @@ export function channelPair() {
     onClose(f) { me.close.push(f); },
     sendStream(s) { queueMicrotask(() => other.stream.forEach((f) => f(s))); },
     onStream(f) { me.stream.push(f); },
+    replaced: [],
+    replaceStream(s) { this.replaced.push(s); },
     async fingerprints() { return { local: me.id === 'host' ? 'AA' : 'BB', remote: me.id === 'host' ? 'BB' : 'AA' }; },
     close() {
       if (me.closed) return;
