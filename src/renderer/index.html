@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://0.peerjs.com wss://0.peerjs.com; media-src 'self' blob: mediastream:">
+<title>Ajuda Remota</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="titlebar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><rect x="3" y="5" width="26" height="17" rx="4" fill="none" stroke="url(#lg)" stroke-width="2.4"/><path d="M11 27h10M16 22v5" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round"/><path d="M12.5 13.5l2.5 2.5 5-5" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Ajuda Remota</span>
+    <span id="adminBadge" class="badge admin hidden" title="Este app está rodando como administrador">Administrador</span>
+  </div>
+  <div class="win-ctrl">
+    <button data-win="minimize" aria-label="Minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+    <button data-win="maximize" aria-label="Maximizar"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1"/></svg></button>
+    <button data-win="close" class="close" aria-label="Fechar"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+  </div>
+</header>
+
+<!-- INÍCIO -->
+<main id="view-home" class="view">
+  <section class="hero">
+    <h1>Ajude quem você gosta,<br><span class="grad">direto de PC para PC.</span></h1>
+    <p>Conexão direta e criptografada. Nada passa por servidor nosso, nada fica salvo na nuvem.</p>
+  </section>
+
+  <section class="cards">
+    <article class="card">
+      <div class="card-icon receive"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
+      <h2>Receber ajuda</h2>
+      <p class="muted">Passe o seu código para quem vai ajudar. Você aprova cada acesso e pode encerrar quando quiser.</p>
+      <div class="mycode">
+        <span class="label">Seu código</span>
+        <span id="homeCode" class="code mono">— — —</span>
+      </div>
+      <div class="actions">
+        <button id="btnHost" class="btn primary">Receber ajuda</button>
+        <button id="btnHostAdmin" class="btn admin-btn">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg>
+          Receber ajuda como administrador
+        </button>
+      </div>
+      <p class="hint">Use o modo administrador se a pessoa precisar mexer no PowerShell de administrador, Gerenciador de Tarefas ou instaladores.</p>
+    </article>
+
+    <article class="card">
+      <div class="card-icon give"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <h2>Ajudar alguém</h2>
+      <p class="muted">Digite o código que aparece no computador do seu amigo.</p>
+      <form id="formConnect" autocomplete="off">
+        <label class="field">
+          <span>Código do amigo</span>
+          <input id="inCode" class="mono big" inputmode="numeric" placeholder="000 000 000" maxlength="11" required>
+        </label>
+        <label class="field">
+          <span>Seu nome <small>(aparece para o seu amigo)</small></span>
+          <input id="inName" maxlength="40" placeholder="Ex.: Pedro">
+        </label>
+        <button class="btn primary wide" type="submit">Conectar</button>
+      </form>
+    </article>
+  </section>
+
+  <section class="recents">
+    <div class="section-head">
+      <h3>Sessões recentes</h3>
+      <span class="muted small">Salvas só neste computador</span>
+    </div>
+    <ul id="recentList" class="recent-list"></ul>
+    <p id="recentEmpty" class="empty">Quando você ajudar alguém, a conexão aparece aqui para reconectar com um clique.</p>
+  </section>
+</main>
+
+<!-- RECEBENDO AJUDA -->
+<main id="view-host" class="view hidden">
+  <div class="host-wrap">
+    <div class="pulse"><span></span><span></span><span></span>
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+    </div>
+    <p class="label">Passe este código para quem vai ajudar</p>
+    <div class="bigcode mono" id="hostCode">— — —</div>
+    <div class="row">
+      <button id="btnCopy" class="btn ghost">Copiar código</button>
+      <button id="btnNewCode" class="btn ghost">Gerar código novo</button>
+    </div>
+    <p id="hostStatus" class="status">Conectando ao serviço de códigos…</p>
+    <div id="hostModeNote" class="note"></div>
+    <button id="btnStopHost" class="btn danger">Parar de receber ajuda</button>
+  </div>
+</main>
+
+<!-- AJUDANDO (visualizador) -->
+<main id="view-viewer" class="view hidden">
+  <div class="viewer-bar">
+    <button id="btnViewerBack" class="icon-btn" title="Encerrar e voltar"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="viewer-title">
+      <strong id="viewerName">Conectando</strong>
+      <span id="viewerCode" class="mono muted"></span>
+    </div>
+    <span id="viewerVerify" class="chip lock hidden" title="Peça para seu amigo confirmar que aparece o mesmo código na faixa dele"></span>
+    <span class="spacer"></span>
+    <span class="chip subtle" title="Ctrl+Alt+Del, Win+L e a tela do UAC não podem ser enviados">Teclado ativo</span>
+    <button id="btnFull" class="icon-btn" title="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="btnViewerEnd" class="btn danger small">Encerrar</button>
+  </div>
+  <div class="stage" id="stage">
+    <video id="remote" autoplay playsinline muted tabindex="0"></video>
+    <div id="viewerOverlay" class="overlay">
+      <div class="spinner"></div>
+      <p id="viewerStatus">Procurando o computador do seu amigo…</p>
+      <button id="btnViewerCancel" class="btn ghost">Cancelar</button>
+    </div>
+  </div>
+</main>
+
+<!-- FAIXA DURANTE A SESSÃO (no PC de quem recebe ajuda) -->
+<main id="view-banner" class="view hidden">
+  <div class="banner">
+    <span class="live-dot"></span>
+    <span class="banner-text"><strong id="bannerName">Alguém</strong> está vendo e controlando seu PC</span>
+    <span id="bannerVerify" class="chip lock"></span>
+    <button id="btnBannerEnd" class="btn danger small">Encerrar</button>
+  </div>
+</main>
+
+<!-- PEDIDO DE AUTORIZAÇÃO -->
+<div id="consent" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+  <div class="modal-card">
+    <div class="avatar" id="consentAvatar">?</div>
+    <h2 id="consentTitle"><span id="consentName">Alguém</span> quer acessar seu computador</h2>
+    <p class="muted">Se aceitar, essa pessoa vai <strong>ver sua tela</strong> e <strong>controlar seu mouse e teclado</strong>. Só aceite se você conhece e confia nela.</p>
+    <p id="consentMode" class="note"></p>
+    <div class="timer"><div id="consentBar"></div></div>
+    <div class="row">
+      <button id="btnDeny" class="btn ghost">Recusar</button>
+      <button id="btnAccept" class="btn primary">Aceitar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="../../out/renderer.js"></script>
+</body>
+</html>

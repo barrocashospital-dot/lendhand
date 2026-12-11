@@ -9,12 +9,14 @@ export function createViewerSession({ signaling, recents, onState = () => {}, ac
   let ch = null;
   let stream = null;
   let timer = null;
+  let verification = null;
 
   const set = (s, data = {}) => { state = s; onState(s, data); };
   const finish = (s, data) => {
     clearTimeout(timer);
     if (ch) { const c = ch; ch = null; try { c.close(); } catch {} }
     stream = null;
+    verification = null;
     set(s, data);
   };
 
@@ -29,14 +31,13 @@ export function createViewerSession({ signaling, recents, onState = () => {}, ac
         return finish('failed', { code, error: e?.message || 'Não foi possível conectar.' });
       }
       const myCh = ch;
-      ch.onStream((s) => { stream = s; if (state === 'connected') set('connected', { code, stream }); });
+      ch.onStream((s) => { stream = s; if (state === 'connected') set('connected', { code, stream, verification }); });
       ch.onClose(() => { if (ch === myCh && state !== 'idle') finish('ended', { code }); });
       ch.onMessage(async (m) => {
         if (ch !== myCh) return;
         if (m?.t === CONTROL.ACCEPTED) {
           clearTimeout(timer);
           await recents.add({ code }).catch(() => {});
-          let verification = null;
           try {
             const fp = await myCh.fingerprints();
             verification = await verificationCode(fp.local, fp.remote);

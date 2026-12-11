@@ -1,0 +1,22 @@
+appId: io.github.ajudaremota
+productName: Ajuda Remota
+copyright: MIT
+directories:
+  output: dist
+  buildResources: assets
+files:
+  - package.json
+  - src/**/*
+  - out/renderer.js
+  - assets/icon.png
+  - "!**/*.map"
+asarUnpack:
+  - node_modules/koffi/**
+  - node_modules/@koromix/**
+win:
+  target: portable
+  icon: assets/icon.png
+  artifactName: AjudaRemota-${version}.exe
+  requestedExecutionLevel: asInvoker
+portable:
+  unicode: true

@@ -1,6 +1,4 @@
 node_modules/
 dist/
-build/renderer.js
-build/renderer.js.map
+out/
 *.log
-.e2e-profiles/
